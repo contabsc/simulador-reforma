@@ -451,10 +451,11 @@
   /* O "Resultado da avaliação tributária" sempre vem depois de todos os regimes — sempre começa
      numa página nova própria, nunca dividindo página com o último quadro de regime. O gráfico
      (entre os regimes e o resultado) também ganha sua própria página. */
-  .relatorio-resultado-avaliacao, .relatorio-grafico {
+  .relatorio-resultado-avaliacao, .relatorio-grafico, .relatorio-iva-impacto {
     page-break-before: always;
     break-before: page;
   }
+  .relatorio-iva-impacto table { font-size: 10.5px !important; }
 }
 #relatorioImpressaoRoot { display:none; }
 .relatorio-cabecalho{display:flex; align-items:center; gap:16px; border-bottom:2px solid var(--teal-strong); padding-bottom:14px; margin-bottom:18px;}
@@ -489,6 +490,7 @@
 .btn-imprimir{background:var(--teal-strong); color:#fff; border:none; border-radius:8px; padding:10px 18px; font-weight:600; cursor:pointer; font-family:'Space Grotesk',sans-serif; margin-top:12px;}
 .btn-imprimir:hover{opacity:0.9;}
 .cbs-info-oculto{ display:none !important; }
+.manter-preco-row{ color:#9a3412; font-weight:600; background:#fff7ed; border-radius:4px; }
 </style>
 </head>
 <body>
@@ -1529,6 +1531,15 @@
               <span class="hint">9,25% não cumulativo; informe 3,65% se a atividade for cumulativa mesmo no Real</span></label><input type="number" id="pisCofinsReal_c3" value="9.25" step="0.01"></div>
           </div>
         </div>
+        <div class="imune-box" id="manterPrecoBox_c3" style="border-left:5px solid #d97706; background:#fff7ed; border-color:#fdba74;">
+          <label style="color:#9a3412; font-weight:700;">⚑ Manter o preço de venda de 2026 (não repassar o CBS/IBS ao cliente)</label>
+          <div class="checkline" style="margin-top:6px;">
+            <input type="checkbox" id="manterPrecoCheck_c3">
+            <label style="margin:0; font-weight:600;" for="manterPrecoCheck_c3">Sim — a empresa mantém o preço atual e absorve a diferença
+              <span class="hint" style="display:block; font-weight:400;">Ex.: hoje vende por R$ 1.000. Sem PIS/COFINS (3,65% no Presumido) a receita fica R$ 963,50; com CBS por fora (hotelaria 6,78%) o cliente pagaria R$ 1.028,83. Se mantiver R$ 1.000, o custo tributário aumenta R$ 28,83. Conta: (receita − PIS/COFINS) × alíquota IVA de saída (já com o redutor) − PIS/COFINS. No Simples Híbrido sai a parcela de PIS/COFINS que o sistema já conhece dentro do DAS. A diferença entra no total do card de cada regime.</span>
+            </label>
+          </div>
+        </div>
         <div class="row2" style="margin-top:10px">
           <div>
             <label style="margin-top:0">CBS (%)</label>
@@ -1589,6 +1600,7 @@
           <div class="line cbs-info-oculto" id="c3_hib_credito_estoque_row" style="display:none; font-size:12px;"><span>(–) Crédito de estoque — transição (1/12 do saldo em 31/12/2026)</span><span id="c3_hib_credito_estoque">—</span></div>
           <div class="line cbs-info-oculto" style="font-weight:600; border-top:1px dashed var(--line); padding-top:4px; opacity:.8;"><span>CBS/IBS líquido <span class="hint">(informativo — cobrado do cliente, fora do total)</span></span><span id="c3_hib_cbsibs_liquido">—</span></div>
           <div class="line" id="c3_hib_issfora_row" style="display:none"><span>ISS por fora (quadro ISS)</span><span id="c3_hib_issfora">—</span></div>
+          <div class="line manter-preco-row" id="c3_hib_manterpreco_row" style="display:none"><span>⚑ CBS/IBS devido (não repasse do preço)</span><span id="c3_hib_manterpreco">—</span></div>
           <div class="line total"><span id="c3_hib_total_label">Total a recolher</span><span id="c3_hib_total">—</span></div>
           <span class="badge credit">crédito pleno repassado ao cliente</span>
           <div class="line" id="c3_hib_credito_row" style="display:none"><span>↳ crédito repassado ao comprador</span><span id="c3_hib_credito">—</span></div>
@@ -1622,6 +1634,7 @@
           <div class="line total" style="border-top:1px dashed var(--line);"><span>Total tributos sobre consumo (ICMS/ISS)</span><span id="c3_pres_cbsibs_total">—</span></div>
           <div class="line"><span>INSS patronal (20% s/ folha+pró-labore)</span><span id="c3_pres_inss">—</span></div>
           <div class="line"><span>Terceiros (Sistema S) + RAT/SAT</span><span id="c3_pres_terceiros">—</span></div>
+          <div class="line manter-preco-row" id="c3_pres_manterpreco_row" style="display:none"><span>⚑ CBS/IBS devido (não repasse do preço)</span><span id="c3_pres_manterpreco">—</span></div>
           <div class="line total"><span>Total Geral a recolher</span><span id="c3_pres_total">—</span></div>
           <div class="line" id="c3_pres_pago2026_row" style="display:none"><span>Valor pago (2026)</span><span id="c3_pres_pago2026">—</span></div>
           <div class="line" id="c3_pres_vs2026_row" style="display:none"><span>↳ diferença (calculado − pago)</span><span id="c3_pres_vs2026">—</span></div>
@@ -1648,6 +1661,7 @@
           <div class="line total" style="border-top:1px dashed var(--line);"><span>Total tributos sobre consumo (ICMS/ISS)</span><span id="c3_real_cbsibs_total">—</span></div>
           <div class="line"><span>INSS patronal (20% s/ folha+pró-labore)</span><span id="c3_real_inss">—</span></div>
           <div class="line"><span>Terceiros (Sistema S) + RAT/SAT</span><span id="c3_real_terceiros">—</span></div>
+          <div class="line manter-preco-row" id="c3_real_manterpreco_row" style="display:none"><span>⚑ CBS/IBS devido (não repasse do preço)</span><span id="c3_real_manterpreco">—</span></div>
           <div class="line total"><span>Total Geral a recolher</span><span id="c3_real_total">—</span></div>
           <div class="line" id="c3_real_pago2026_row" style="display:none"><span>Valor pago (2026)</span><span id="c3_real_pago2026">—</span></div>
           <div class="line" id="c3_real_vs2026_row" style="display:none"><span>↳ diferença (calculado − pago)</span><span id="c3_real_vs2026">—</span></div>
@@ -2014,7 +2028,7 @@ const CNAE_LIST = [
 // Número da versão atual do app — atualizar aqui a cada nova versão publicada. Usado tanto no rótulo
 // visível na tela (pra conferir se o que está no ar bate com o que foi publicado no Git) quanto no
 // arquivo de backup exportado (campo "versaoApp"), sem precisar mudar em dois lugares separados.
-const VERSAO_APP = 'v410';
+const VERSAO_APP = 'v413';
 document.getElementById('versaoAppLabel').textContent = '· ' + VERSAO_APP;
 
 const ANEXOS = {
@@ -2722,6 +2736,12 @@ function issFixoMensalC3(){
 }
 
 // Base líquida de CBS/IBS: exclusão de PIS/COFINS (e, a partir de 2029, ICMS/ISS) da receita.
+function manterPrecoAtivoC3(){ const cb = document.getElementById('manterPrecoCheck_c3'); return !!(cb && cb.checked); }
+// % de PIS/COFINS do regime lido direto do campo (independe da opção "base líquida" estar marcada)
+function pctPisCofinsCampoC3(regime){
+  const id = regime === 'real' ? 'pisCofinsReal_c3' : 'pisCofinsPres_c3';
+  return Math.max(0, parseFloat(document.getElementById(id).value)||0);
+}
 function baseLiquidaAtivaC3(){ const cb = document.getElementById('baseLiquidaCheck_c3'); return !!(cb && cb.checked); }
 function excluirIcmsIssDaBaseC3(){ return baseLiquidaAtivaC3() && parseInt(periodoAtualC3(),10) >= 2029; }
 function pctPisCofinsRegimeC3(regime){
@@ -3238,10 +3258,11 @@ function calcularSimplesViaMotorTab1(mesesC3){
   window.issFixoMensalEngine = issFixoMensalC3();
   if (issForaSimplesAtivoC3()) window.issForaEngineFn = (chave, receitaServico, anexoKey)=> issForaMensalC3(chave, receitaServico);
   if (baseLiquidaAtivaC3()) window.baseLiquidaEngine = { icmsIss: excluirIcmsIssDaBaseC3() };
+  if (manterPrecoAtivoC3()) window.manterPrecoEngine = true;
   window.hibridoFatorRedutorC3 = 1 - ((ATIVIDADES_C3[stateAtividadeC3] ? ATIVIDADES_C3[stateAtividadeC3].redutor : 0)/100);
   let totais;
   try { totais = renderizarTabelaApuracao(mesesC3, tempEl, false, 'temp'); }
-  finally { delete window.hibridoApuracaoTrimestralC3; delete window.hibridoFatorRedutorC3; delete window.issFixoMensalEngine; delete window.issForaEngineFn; delete window.baseLiquidaEngine; }
+  finally { delete window.hibridoApuracaoTrimestralC3; delete window.hibridoFatorRedutorC3; delete window.issFixoMensalEngine; delete window.issForaEngineFn; delete window.baseLiquidaEngine; delete window.manterPrecoEngine; }
 
   state.anexo = salvo.anexo; state.anexosAtivos = salvo.anexosAtivos; state.anexoIIITransporte = salvo.anexoIIITransporte;
   state.periodo = salvo.periodo;
@@ -3750,8 +3771,13 @@ function renderizarTabelaApuracao(meses, resultadoEl, mostrarMensal, tituloTotal
     const debitoCbsIbs = Math.max(0, receitaMes - imuneMes - exclusaoBaseMes) * ((cbsRateAtual+ibsRateAtual)/100) * fatorRedutorSaida;
     const creditoCompras = creditoBaseAtual * ((cbsRateAtual+ibsRateAtual)/100) + creditoComprasFornecedorSimplesParaHibrido;
     const liquidoCbsIbs = Math.max(0, debitoCbsIbs - creditoCompras - creditoEstoqueMensalParaHibrido);
+    // "Manter o preço de 2026" (Aba 2): a empresa absorve (receita − PIS/COFINS do DAS) × alíquota de
+    // saída (com redutor) − PIS/COFINS do DAS — entra no total do Híbrido do mês.
+    const manterPrecoMes = window.manterPrecoEngine
+      ? Math.max(0, receitaMes - imuneMes - pisCofinsNoMes) * ((cbsRateAtual+ibsRateAtual)/100) * fatorRedutorSaida - pisCofinsNoMes
+      : 0;
     // CBS/IBS do Híbrido é cobrado do cliente (por fora): não entra no total — fica informativo
-    const hibridoMes = dasReduzido;
+    const hibridoMes = dasReduzido + manterPrecoMes;
     // CBS/IBS do Híbrido é cobrado do cliente (por fora): não entra no total — fica informativo
     if (excluidoPorRBA){
       // Excluída do Simples a partir deste mês — DAS/Híbrido não existem mais: zera tudo e marca.
@@ -3761,7 +3787,7 @@ function renderizarTabelaApuracao(meses, resultadoEl, mostrarMensal, tituloTotal
     }
     return { mes: mes.mes, ano: mes.ano, receitaMes, rbt12Mes: rbt12DoMes, faixaMes: faixaLabel, aliqMes: aliqLabel!==undefined?aliqLabel:ultimaAliq,
       dasMes: totalAMes, hibridoMes, creditoA: parteSubstituida, creditoACbs: creditoCbsMes, creditoAIbs: creditoIbsMes, creditoB: debitoCbsIbs,
-      dasReduzido, debitoCbsIbs, creditoCompras, liquidoCbsIbs, sublimiteExcedidoMes, foraPorRBA, issForaMes };
+      dasReduzido, debitoCbsIbs, creditoCompras, liquidoCbsIbs, sublimiteExcedidoMes, foraPorRBA, issForaMes, manterPrecoMes };
   });
   // Aba 2 (comparativo): o CBS/IBS do Híbrido é apurado por TRIMESTRE-CALENDÁRIO, com o saldo credor
   // transportado pro trimestre seguinte — exatamente a mesma regra do Presumido/Real (calcComp3 via
@@ -3786,7 +3812,7 @@ function renderizarTabelaApuracao(meses, resultadoEl, mostrarMensal, tituloTotal
       ls.forEach(l=>{
         const prop = debitoTri > 0 ? l.debitoCbsIbs/debitoTri : 1/ls.length;
         l.liquidoCbsIbs = liquidoTri * prop;
-        l.hibridoMes = l.dasReduzido;
+        l.hibridoMes = l.dasReduzido + (l.manterPrecoMes||0);
       });
     });
   }
@@ -6205,13 +6231,13 @@ function calcularDetalhadoTrimestreEspecificoC3(receitaQ, receitaSTQ, lucroQ, fi
       majIrpj: lerTexto('c3_pres_maj_irpj'), irpjTotal: lerTexto('c3_pres_irpj'),
       csllBase: lerTexto('c3_pres_csll_base'), majCsll: lerTexto('c3_pres_maj_csll'), csllTotal: lerTexto('c3_pres_csll'),
       icms: lerTexto('c3_pres_icms'), iss: lerTexto('c3_pres_iss'), cbs: lerTexto('c3_pres_cbs'), ibs: lerTexto('c3_pres_ibs'),
-      inss: lerTexto('c3_pres_inss'), rat: 0, terceiros: lerTexto('c3_pres_terceiros'), total: lerTexto('c3_pres_total'),
+      inss: lerTexto('c3_pres_inss'), rat: 0, terceiros: lerTexto('c3_pres_terceiros'), manterPreco: lerTexto('c3_pres_manterpreco'), total: lerTexto('c3_pres_total'),
     },
     real: {
       irpjBase: lerTexto('c3_real_irpj_base'), irpjAdc: lerTexto('c3_real_irpj_adc'), irpjTotal: lerTexto('c3_real_irpj'),
       csllTotal: lerTexto('c3_real_csll'),
       icms: lerTexto('c3_real_icms'), iss: lerTexto('c3_real_iss'), cbs: lerTexto('c3_real_cbs'), ibs: lerTexto('c3_real_ibs'),
-      inss: lerTexto('c3_real_inss'), rat: 0, terceiros: lerTexto('c3_real_terceiros'), total: lerTexto('c3_real_total'),
+      inss: lerTexto('c3_real_inss'), rat: 0, terceiros: lerTexto('c3_real_terceiros'), manterPreco: lerTexto('c3_real_manterpreco'), total: lerTexto('c3_real_total'),
     }
   };
 
@@ -6460,6 +6486,7 @@ function renderizarTrimestresLadoALadoC3(mesesOrdenados, opcoes){
     if (linhaSimples){
       grupos[chave].das += linhaSimples.dasMes; grupos[chave].hib += linhaSimples.hibridoMes;
       grupos[chave].issFora = (grupos[chave].issFora||0) + (linhaSimples.issForaMes||0);
+      grupos[chave].manterPreco = (grupos[chave].manterPreco||0) + (linhaSimples.manterPrecoMes||0);
       grupos[chave].faixas = grupos[chave].faixas || [];
       grupos[chave].faixas.push({ mes: mes.mes, faixa: linhaSimples.faixaMes, aliq: linhaSimples.aliqMes, rbt12: linhaSimples.rbt12Mes, excluido: !!linhaSimples.excluidoSimples });
       grupos[chave].dasReduzido += linhaSimples.dasReduzido; grupos[chave].hibCbsLiq = (grupos[chave].hibCbsLiq||0) + (linhaSimples.liquidoCbsIbs||0);
@@ -6756,6 +6783,7 @@ function renderizarTrimestresLadoALadoC3(mesesOrdenados, opcoes){
       ${linhaHtml('Receita', c=>grupos[c].receita)}
       ${linhaHtml('DAS reduzido (sem ICMS/ISS/PIS/COFINS)', c=>grupos[c].dasReduzido)}
       ${chaves.some(c=>(grupos[c].issFora||0)>0.005) ? linhaHtml('ISS por fora (quadro ISS)', c=>grupos[c].issFora||0) : ''}
+      ${manterPrecoAtivoC3() ? linhaHtml('⚑ CBS/IBS devido (não repasse do preço)', c=>grupos[c].manterPreco||0) : ''}
       ${linhaHtml(chaves.some(c=>(grupos[c].issFora||0)>0.005) ? 'Total Simples Híbrido + ISS por fora' : 'Total Híbrido', c=>grupos[c].hib, {total:true})}
       ${linhasComparacaoQuadro(chaves.reduce((s,c)=>s+grupos[c].hib,0))}
       ${chaves.some(c=>grupos[c].creditoRepassadoHibrido>0.5) ? linhaHtml('↳ crédito repassado ao comprador', c=>grupos[c].creditoRepassadoHibrido) : ''}
@@ -6779,6 +6807,7 @@ function renderizarTrimestresLadoALadoC3(mesesOrdenados, opcoes){
       ${temIssAtual ? linhaHtml('ISS', c=>detalhePorTrimestre[c].pres.iss) : ''}
       ${linhaHtml('INSS patronal', c=>detalhePorTrimestre[c].pres.inss)}
       ${linhaHtml('Terceiros (Sistema S) + RAT/SAT', c=>detalhePorTrimestre[c].pres.terceiros)}
+      ${manterPrecoAtivoC3() ? linhaHtml('⚑ CBS/IBS devido (não repasse do preço)', c=>detalhePorTrimestre[c].pres.manterPreco||0) : ''}
       ${linhaHtml('Total Presumido', c=>detalhePorTrimestre[c].pres.total, {total:true})}
       ${linhasComparacaoQuadro(chaves.reduce((s,c)=>s+detalhePorTrimestre[c].pres.total,0))}
     </div>`;
@@ -6795,6 +6824,7 @@ function renderizarTrimestresLadoALadoC3(mesesOrdenados, opcoes){
       ${temIssAtual ? linhaHtml('ISS', c=>detalhePorTrimestre[c].real.iss) : ''}
       ${linhaHtml('INSS patronal', c=>detalhePorTrimestre[c].real.inss)}
       ${linhaHtml('Terceiros (Sistema S) + RAT/SAT', c=>detalhePorTrimestre[c].real.terceiros)}
+      ${manterPrecoAtivoC3() ? linhaHtml('⚑ CBS/IBS devido (não repasse do preço)', c=>detalhePorTrimestre[c].real.manterPreco||0) : ''}
       ${linhaHtml('Total Real', c=>detalhePorTrimestre[c].real.total, {total:true})}
       ${linhasComparacaoQuadro(chaves.reduce((s,c)=>s+detalhePorTrimestre[c].real.total,0))}
     </div>`;
@@ -7953,8 +7983,17 @@ function calcComp3(){
     const creditoEstoqueMensalC3 = (estoqueValorC3 * (cbsAliq+ibsAliqHibrido)/100) / 12;
     const liquidoCbsIbsHibrido = Math.max(0, debitoCbsIbsHibrido - creditoCbsIbsHibrido - creditoEstoqueMensalC3);
     window._creditoEstoqueHibridoC3 = creditoEstoqueMensalC3;
+    // "Manter o preço de 2026": a empresa não repassa o CBS/IBS — absorve (receita − PIS/COFINS do DAS)
+    // × alíquota de saída (com redutor) − PIS/COFINS do DAS. Entra no total do card.
+    const pcHibManter = window._pisCofinsDentroDasC3||0;
+    const aumentoManterPrecoHib = manterPrecoAtivoC3()
+      ? Math.max(0, receita_multi - receitaImuneCbsIbsHibrido - pcHibManter) * ((cbsAliq+ibsAliqHibrido)/100) * fatorRedutorAtividadeHibrido - pcHibManter
+      : 0;
+    window._aumentoManterPrecoHibC3 = aumentoManterPrecoHib;
+    document.getElementById('c3_hib_manterpreco_row').style.display = manterPrecoAtivoC3() ? 'flex' : 'none';
+    document.getElementById('c3_hib_manterpreco').textContent = fmtP(aumentoManterPrecoHib);
     // CBS/IBS cobrado do cliente (por fora): informativo — ver "Impacto do IVA"; não entra no total
-    totalSimplesHibrido = dasReduzidoHibrido;
+    totalSimplesHibrido = dasReduzidoHibrido + aumentoManterPrecoHib;
     window._liquidoCbsIbsHibridoC3 = liquidoCbsIbsHibrido;
 
     document.getElementById('faixaTag_c3').textContent = multiAnexo
@@ -8432,12 +8471,22 @@ function calcComp3(){
 
   const irpjP = irpjBaseP + irpjAdcP;
   // CBS/IBS é cobrado do adquirente (por fora): não entra no custo — fica informativo nos cards e no quadro "Impacto do IVA"
+  // "Manter o preço de 2026": (receita − PIS/COFINS) × alíquota IVA de saída (com redutor) − PIS/COFINS
+  const aliqIvaSaidaManter = (cbsAliq + (calcularIBS ? ibsAliqC3 : 0)) / 100 * fatorRedutorC3;
+  const pcPresManter = baseCbsIbsBrutaPR * (pctPisCofinsCampoC3('pres')/100);
+  const pcRealManter = baseCbsIbsBrutaPR * (pctPisCofinsCampoC3('real')/100);
+  const aumentoManterPrecoPres = manterPrecoAtivoC3() ? Math.max(0, baseCbsIbsBrutaPR - pcPresManter) * aliqIvaSaidaManter - pcPresManter : 0;
+  const aumentoManterPrecoReal = manterPrecoAtivoC3() ? Math.max(0, baseCbsIbsBrutaPR - pcRealManter) * aliqIvaSaidaManter - pcRealManter : 0;
+  ['pres','real'].forEach(r=>{
+    document.getElementById('c3_'+r+'_manterpreco_row').style.display = manterPrecoAtivoC3() ? 'flex' : 'none';
+    document.getElementById('c3_'+r+'_manterpreco').textContent = fmtP(r==='pres' ? aumentoManterPrecoPres : aumentoManterPrecoReal);
+  });
   const consumoPresumido = icmsLiquido + issDebito;
-  const totalPresumido = irpjP + csllP + consumoPresumido + encargosFolha;
+  const totalPresumido = irpjP + csllP + consumoPresumido + encargosFolha + aumentoManterPrecoPres;
 
   const irpjR = irpjBaseR + irpjAdcR;
   const consumoReal = icmsLiquido + issDebito;
-  const totalReal = irpjR + csllR + consumoReal + encargosFolha;
+  const totalReal = irpjR + csllR + consumoReal + encargosFolha + aumentoManterPrecoReal;
 
   document.getElementById('c3_pres_irpj_base').textContent = fmtP(irpjBaseP_normal);
   document.getElementById('c3_pres_irpj_adc').textContent = fmtP(irpjAdcP_normal);
@@ -8909,6 +8958,7 @@ document.getElementById('baseLiquidaCheck_c3').addEventListener('change', functi
   calcComp3();
 });
 ['pisCofinsPres_c3','pisCofinsReal_c3'].forEach(id=> document.getElementById(id).addEventListener('input', calcComp3));
+document.getElementById('manterPrecoCheck_c3').addEventListener('change', calcComp3);
 // ---- Aba 1: regime diferenciado de CBS/IBS (mesmo modelo da Aba 2) ----
 buildRegimeCbsIbsC3('_c1'); aplicarRegimeCbsIbsC3('_c1');
 document.getElementById('regimeCbsIbs_c1').addEventListener('change', ()=>{ aplicarRegimeCbsIbsC3('_c1'); recalcularTudoAba1(); });
@@ -9509,6 +9559,13 @@ function gerarRelatorioImpressaoC3(){
     }).join('');
   }
 
+  // Quadro "Impacto do IVA para a empresa — repasse ao adquirente": vai pro relatório numa página
+  // própria, logo depois dos regimes (mesmo conteúdo da tela, por trimestre quando houver).
+  const ivaWrapTela = document.getElementById('ivaImpactoWrap_c3');
+  const ivaImpactoHtml = (ivaWrapTela && ivaWrapTela.style.display !== 'none' && ivaWrapTela.innerHTML.trim() !== '')
+    ? `<div class="relatorio-periodo relatorio-iva-impacto">${ivaWrapTela.innerHTML}</div>`
+    : '';
+
   const html = `
     <div class="relatorio-cabecalho">
       <img src="${logoSrc}" alt="Contab Customer Prime">
@@ -9528,6 +9585,7 @@ function gerarRelatorioImpressaoC3(){
     <div class="relatorio-periodo relatorio-regimes-cards">
       ${linhasRegimes}
     </div>
+    ${ivaImpactoHtml}
     ${graficoImgHtml}
     ${verdictHtml ? `<div class="relatorio-periodo relatorio-resultado-avaliacao">
       <div class="relatorio-periodo-titulo">Resultado da avaliação tributária</div>
