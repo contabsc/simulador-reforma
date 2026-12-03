@@ -1120,6 +1120,12 @@
             <input type="number" id="presCsll_c3" value="12" step="0.1">
           </div>
         </div>
+        <div class="checkline" style="margin-top:10px; align-items:flex-start;">
+          <input type="checkbox" id="majoracaoRegra2027_c3" checked>
+          <label style="margin:0" for="majoracaoRegra2027_c3">Majoração da presunção pela regra de 2027 — <b>+20%</b> sobre a receita acima de R$ 1,25 milhão/trimestre (LC 239/2026)
+            <span class="hint" style="display:block; font-weight:400;">Marcado: projeta todos os trimestres com +20% (IRPJ e CSLL), ex.: serviços 32% → 38,4%; comércio 8% → 9,6% e CSLL 12% → 14,4%. Desmarcado: usa a regra do ano de cada trimestre — 2026: +10% (LC 224/2025; CSLL só a partir de 01/04/2026) · 2027+: +20%. Receitas financeiras não entram no limite.</span>
+          </label>
+        </div>
       </details>
 
       <details class="acc acc-importar">
@@ -1522,7 +1528,6 @@
           <div class="checkline" style="margin-top:6px;">
             <input type="checkbox" id="baseLiquidaCheck_c3">
             <label style="margin:0" for="baseLiquidaCheck_c3">Excluir PIS/COFINS da receita antes de aplicar o CBS/IBS
-              <span class="hint" style="display:block;">o IVA é "por fora": incide sobre o preço sem o tributo. Ex.: receita R$ 1.000 − 3,65% = base R$ 963,50. A partir de 2029 (IBS) também sai o ICMS/ISS. No Simples Híbrido sai a parcela de PIS/COFINS (e ICMS/ISS) que está dentro do DAS.</span>
             </label>
           </div>
           <div class="row2" id="baseLiquidaPctWrap_c3" style="display:none; margin-top:8px;">
@@ -1536,7 +1541,6 @@
           <div class="checkline" style="margin-top:6px;">
             <input type="checkbox" id="manterPrecoCheck_c3">
             <label style="margin:0; font-weight:600;" for="manterPrecoCheck_c3">Sim — a empresa mantém o preço atual e absorve a diferença
-              <span class="hint" style="display:block; font-weight:400;">Ex.: hoje vende por R$ 1.000. Sem PIS/COFINS (3,65% no Presumido) a receita fica R$ 963,50; com CBS por fora (hotelaria 6,78%) o cliente pagaria R$ 1.028,83. Se mantiver R$ 1.000, o custo tributário aumenta R$ 28,83. Conta: (receita − PIS/COFINS) × alíquota IVA de saída (já com o redutor) − PIS/COFINS. No Simples Híbrido sai a parcela de PIS/COFINS que o sistema já conhece dentro do DAS. A diferença entra no total do card de cada regime.</span>
             </label>
           </div>
         </div>
@@ -1615,10 +1619,10 @@
           <h3>IRPJ/CSLL + ICMS + ISS + INSS <span class="hint">(CBS/IBS: ver quadro "Impacto do IVA")</span></h3>
           <div class="line"><span>IRPJ (15%)</span><span id="c3_pres_irpj_base">—</span></div>
           <div class="line"><span>Adicional IRPJ (10%)</span><span id="c3_pres_irpj_adc">—</span></div>
-          <div class="line" id="c3_pres_maj_irpj_row" style="display:none"><span>Majoração LC 224/2025 (IRPJ)</span><span id="c3_pres_maj_irpj">—</span></div>
+          <div class="line" id="c3_pres_maj_irpj_row" style="display:none"><span>Majoração da presunção — LC 224/2025 · LC 239/2026 (IRPJ)</span><span id="c3_pres_maj_irpj">—</span></div>
           <div class="line" style="font-weight:600;"><span>IRPJ total</span><span id="c3_pres_irpj">—</span></div>
           <div class="line"><span>CSLL (9%)</span><span id="c3_pres_csll_base">—</span></div>
-          <div class="line" id="c3_pres_maj_csll_row" style="display:none"><span>Majoração LC 224/2025 (CSLL)</span><span id="c3_pres_maj_csll">—</span></div>
+          <div class="line" id="c3_pres_maj_csll_row" style="display:none"><span>Majoração da presunção — LC 224/2025 · LC 239/2026 (CSLL)</span><span id="c3_pres_maj_csll">—</span></div>
           <div class="line" style="font-weight:600;"><span>CSLL total</span><span id="c3_pres_csll">—</span></div>
           <div class="line total" style="border-top:1px dashed var(--line);"><span>Total IRPJ/CSLL a recolher</span><span id="c3_pres_irpjcsll_total">—</span></div>
           <div class="line" id="c3_pres_icms_row"><span>ICMS líquido</span><span id="c3_pres_icms">—</span></div>
@@ -2028,7 +2032,7 @@ const CNAE_LIST = [
 // Número da versão atual do app — atualizar aqui a cada nova versão publicada. Usado tanto no rótulo
 // visível na tela (pra conferir se o que está no ar bate com o que foi publicado no Git) quanto no
 // arquivo de backup exportado (campo "versaoApp"), sem precisar mudar em dois lugares separados.
-const VERSAO_APP = 'v413';
+const VERSAO_APP = 'v415';
 document.getElementById('versaoAppLabel').textContent = '· ' + VERSAO_APP;
 
 const ANEXOS = {
@@ -5277,11 +5281,27 @@ function atualizarGraficoComparativoC3(regimesAtivos){
 
 
 
-const LIMITE_TRIMESTRAL_MAJORACAO_C3 = 1250000; // LC 224/2025
+const LIMITE_TRIMESTRAL_MAJORACAO_C3 = 1250000; // LC 224/2025 (R$ 5 milhões/ano ÷ 4)
 
-function baseComMajoracao(receitaTri, presPct){
+// Acréscimo nos percentuais de presunção sobre a receita que excede R$ 1,25 milhão/trimestre:
+//   2026 → +10% (LC 224/2025)  ·  2027 em diante → +20% (LC 239/2026, de 24/11/2026).
+// Com "projetar pela regra de 2027" marcado, usa +20% (e majoração de CSLL) em qualquer trimestre.
+function projetarMajoracao2027C3(){ const cb = document.getElementById('majoracaoRegra2027_c3'); return !!(cb && cb.checked); }
+function fatorMajoracaoPresuncaoC3(ano){
+  if (projetarMajoracao2027C3()) return 0.20;
+  const a = parseInt(ano, 10);
+  if (isNaN(a) || a >= 2027) return 0.20;
+  if (a === 2026) return 0.10;
+  return 0;
+}
+function anoMajoracaoAtualC3(){
+  return window.trimestreEspecificoAtualC3 ? window.trimestreEspecificoAtualC3.ano : periodoAtualC3();
+}
+
+function baseComMajoracao(receitaTri, presPct, fatorMaj){
+  const fator = (fatorMaj === undefined) ? fatorMajoracaoPresuncaoC3(anoMajoracaoAtualC3()) : fatorMaj;
   const pctNormal = presPct/100;
-  const pctMajorado = pctNormal * 1.10;
+  const pctMajorado = pctNormal * (1 + fator);
   if (receitaTri <= LIMITE_TRIMESTRAL_MAJORACAO_C3){
     return { base: receitaTri*pctNormal, majoracao: 0 };
   }
@@ -5294,7 +5314,8 @@ function baseComMajoracao(receitaTri, presPct){
 // o Demonstrativo oficial do IRPJ/CSLL divide o limite de R$1,25 milhão PROPORCIONALMENTE entre os
 // dois tipos (cada um "usa" uma fatia do limite igual à sua participação na receita total), e só
 // aplica a alíquota majorada (10% maior) na parte de CADA tipo que excede a fatia dele.
-function baseComMajoracaoMultiTipo(receitaComercio, receitaServico, pctComercio, pctServico){
+function baseComMajoracaoMultiTipo(receitaComercio, receitaServico, pctComercio, pctServico, fatorMaj){
+  const fator = (fatorMaj === undefined) ? fatorMajoracaoPresuncaoC3(anoMajoracaoAtualC3()) : fatorMaj;
   const receitaTotal = receitaComercio + receitaServico;
   if (receitaTotal <= LIMITE_TRIMESTRAL_MAJORACAO_C3){
     const base = receitaComercio*(pctComercio/100) + receitaServico*(pctServico/100);
@@ -5304,8 +5325,8 @@ function baseComMajoracaoMultiTipo(receitaComercio, receitaServico, pctComercio,
   const limiteServico = LIMITE_TRIMESTRAL_MAJORACAO_C3 - limiteComercio;
   const excedenteComercio = Math.max(0, receitaComercio - limiteComercio);
   const excedenteServico = Math.max(0, receitaServico - limiteServico);
-  const baseComercio = limiteComercio*(pctComercio/100) + excedenteComercio*(pctComercio/100)*1.10;
-  const baseServico = limiteServico*(pctServico/100) + excedenteServico*(pctServico/100)*1.10;
+  const baseComercio = limiteComercio*(pctComercio/100) + excedenteComercio*(pctComercio/100)*(1 + fator);
+  const baseServico = limiteServico*(pctServico/100) + excedenteServico*(pctServico/100)*(1 + fator);
   const base = baseComercio + baseServico;
   const baseSemMajoracao = receitaComercio*(pctComercio/100) + receitaServico*(pctServico/100);
   return { base, majoracao: base - baseSemMajoracao };
@@ -5316,20 +5337,22 @@ function baseComMajoracaoMultiTipo(receitaComercio, receitaServico, pctComercio,
 // vale pro IRPJ desde o início; pro CSLL, só passou a valer a partir de 01/04/2026 (2º trimestre)
 // — no 1º trimestre/2026 o CSLL ainda usa só a base normal, sem majoração nenhuma.
 function csllTemMajoracaoNoTrimestre(ano, trimestre){
+  if (projetarMajoracao2027C3()) return true;
   const anoNum = parseInt(ano, 10);
   if (anoNum > 2026) return true;
   if (anoNum < 2026) return false;
   return trimestre >= 2; // 2026: só a partir do 2º trimestre (01/04/2026)
 }
-function presumidoDetalhado(receitaTri, presIrpjPct, presCsllPct, finTri, limiteAdc, temMajoracaoCsll, splitComercioServico){
+function presumidoDetalhado(receitaTri, presIrpjPct, presCsllPct, finTri, limiteAdc, temMajoracaoCsll, splitComercioServico, anoMajoracao){
+  const fatorMaj = fatorMajoracaoPresuncaoC3(anoMajoracao !== undefined ? anoMajoracao : anoMajoracaoAtualC3());
   const baseNormalIrpjTri = receitaTri * (presIrpjPct/100);
   const baseNormalCsllTri = receitaTri * (presCsllPct/100);
   // Se a receita do trimestre é mista (comércio + serviços, com % diferentes), usa a divisão
   // PROPORCIONAL do limite de R$1,25 milhão (igual ao Demonstrativo oficial) em vez de uma % média —
   // as duas dão o mesmo resultado quando as % são iguais, mas divergem quando há majoração real.
   const majIrpj = splitComercioServico
-    ? baseComMajoracaoMultiTipo(splitComercioServico.comercio, splitComercioServico.servico, ANEXO_PRESUNCAO_C3.I.irpj, ANEXO_PRESUNCAO_C3.III.irpj)
-    : baseComMajoracao(receitaTri, presIrpjPct);
+    ? baseComMajoracaoMultiTipo(splitComercioServico.comercio, splitComercioServico.servico, ANEXO_PRESUNCAO_C3.I.irpj, ANEXO_PRESUNCAO_C3.III.irpj, fatorMaj)
+    : baseComMajoracao(receitaTri, presIrpjPct, fatorMaj);
   const baseIrpjFinal = majIrpj.base + finTri;
 
   // valores NORMAIS (sem majoração) — exibidos separadamente nas linhas "IRPJ (15%)" e "CSLL (9%)"
@@ -5347,8 +5370,8 @@ function presumidoDetalhado(receitaTri, presIrpjPct, presCsllPct, finTri, limite
   let csll = csllNormal;
   if (temMajoracaoCsll){
     const majCsll = splitComercioServico
-      ? baseComMajoracaoMultiTipo(splitComercioServico.comercio, splitComercioServico.servico, ANEXO_PRESUNCAO_C3.I.csll, ANEXO_PRESUNCAO_C3.III.csll)
-      : baseComMajoracao(receitaTri, presCsllPct);
+      ? baseComMajoracaoMultiTipo(splitComercioServico.comercio, splitComercioServico.servico, ANEXO_PRESUNCAO_C3.I.csll, ANEXO_PRESUNCAO_C3.III.csll, fatorMaj)
+      : baseComMajoracao(receitaTri, presCsllPct, fatorMaj);
     const baseCsllFinal = majCsll.base + finTri;
     csll = baseCsllFinal * 0.09;
   }
@@ -5357,7 +5380,7 @@ function presumidoDetalhado(receitaTri, presIrpjPct, presCsllPct, finTri, limite
   const majoracaoIrpj = (irpjBase + irpjAdc) - (irpjBaseNormal + irpjAdcNormal);
   const majoracaoCsll = csll - csllNormal;
 
-  return { irpjBase, irpjAdc, csll, irpjBaseNormal, irpjAdcNormal, csllNormal, majoracaoIrpj, majoracaoCsll };
+  return { irpjBase, irpjAdc, csll, irpjBaseNormal, irpjAdcNormal, csllNormal, majoracaoIrpj, majoracaoCsll, fatorMaj };
 }
 
 const ATIVIDADES_C3 = {
@@ -5369,7 +5392,8 @@ const ATIVIDADES_C3 = {
   locacaoComercial:   { nome:"Locação comercial (70%)", presIrpj:32, presCsll:32, tributo:"nenhum", redutor:70, ratPct:1, impeditivoSimples:"Art. 17, XV, da LC 123/2006 — locação de imóveis próprios é vedada ao Simples Nacional." },
   imovel:   { nome:"Venda/Incorporação de imóveis (50%)", presIrpj:8, presCsll:12, tributo:"nenhum", redutor:50, ratPct:1, impeditivoSimples:"Art. 17, XIV, da LC 123/2006 — incorporação de imóveis é vedada ao Simples Nacional." },
   lotes:    { nome:"Venda de lotes (residencial e comercial)", presIrpj:8, presCsll:12, tributo:"nenhum", redutor:50, ratPct:1, impeditivoSimples:"Art. 17, XIV, da LC 123/2006 — loteamento de imóveis é vedado ao Simples Nacional." },
-  intermediacaoImobiliaria: { oculta:true, nome:"Administração/intermediação imobiliária", presIrpj:32, presCsll:32, tributo:"iss", redutor:0, ratPct:1 },
+  intermediacaoImobiliaria: { nome:"Administração de imóveis / imobiliárias (50%)", presIrpj:32, presCsll:32, tributo:"iss", redutor:50, ratPct:1 },
+  construcaoCivil: { nome:"Construção civil (50%)", presIrpj:32, presCsll:32, tributo:"iss", redutor:50, ratPct:3 },
   bancoFinanceira: { oculta:true, nome:"Banco/instituição financeira", presIrpj:16, presCsll:12, tributo:"nenhum", redutor:0, ratPct:1, impeditivoSimples:"Art. 17, I, da LC 123/2006 — bancos comerciais, de investimento e de desenvolvimento, caixas econômicas e demais instituições financeiras são vedados ao Simples Nacional." },
   cooperativaCredito: { oculta:true, nome:"Cooperativa de crédito", presIrpj:16, presCsll:12, tributo:"nenhum", redutor:0, ratPct:1, impeditivoSimples:"Art. 17, I, da LC 123/2006 — cooperativas de crédito são vedadas ao Simples Nacional." },
   corretoraValores: { oculta:true, nome:"Corretora/distribuidora de valores mobiliários, câmbio", presIrpj:16, presCsll:12, tributo:"iss", redutor:0, ratPct:1, impeditivoSimples:"Art. 17, II, da LC 123/2006 — corretoras e distribuidoras de títulos, valores mobiliários e câmbio são vedadas ao Simples Nacional." },
@@ -6798,10 +6822,10 @@ function renderizarTrimestresLadoALadoC3(mesesOrdenados, opcoes){
       ${cabecalhoHtml}
       ${linhaHtml('IRPJ (15%)', c=>detalhePorTrimestre[c].pres.irpjBase)}
       ${linhaHtml('Adicional IRPJ (10%)', c=>detalhePorTrimestre[c].pres.irpjAdc)}
-      ${temMajIrpj ? linhaHtml('Majoração LC224/2025 (IRPJ)', c=>detalhePorTrimestre[c].pres.majIrpj) : ''}
+      ${temMajIrpj ? linhaHtml('Majoração da presunção — LC 224/2025 · LC 239/2026 (IRPJ)', c=>detalhePorTrimestre[c].pres.majIrpj) : ''}
       ${linhaHtml('Total IRPJ devido', c=>detalhePorTrimestre[c].pres.irpjTotal, {total:true})}
       ${linhaHtml('CSLL (9%)', c=>detalhePorTrimestre[c].pres.csllBase)}
-      ${temMajCsll ? linhaHtml('Majoração LC224/2025 (CSLL)', c=>detalhePorTrimestre[c].pres.majCsll) : ''}
+      ${temMajCsll ? linhaHtml('Majoração da presunção — LC 224/2025 · LC 239/2026 (CSLL)', c=>detalhePorTrimestre[c].pres.majCsll) : ''}
       ${linhaHtml('Total CSLL devido', c=>detalhePorTrimestre[c].pres.csllTotal, {total:true})}
       ${temIcmsAtual ? linhaHtml('ICMS líquido', c=>detalhePorTrimestre[c].pres.icms) : ''}
       ${temIssAtual ? linhaHtml('ISS', c=>detalhePorTrimestre[c].pres.iss) : ''}
@@ -7231,7 +7255,7 @@ function gerarMemoriaCalculoC3(mesesOrdenados, opcoes){
       presIrpjPct = parseFloat(document.getElementById('presIrpj_c3').value)||ANEXO_PRESUNCAO_C3.I.irpj;
       presCsllPct = parseFloat(document.getElementById('presCsll_c3').value)||ANEXO_PRESUNCAO_C3.I.csll;
     }
-    const p = presumidoDetalhado(receitaTrimestre, presIrpjPct, presCsllPct, finTrimestreMemoria, 60000, csllTemMajoracaoNoTrimestre(g.ano, g.q), (receitaComercio > 0.5 && receitaServico > 0.5) ? {comercio: receitaComercio, servico: receitaServico} : null);
+    const p = presumidoDetalhado(receitaTrimestre, presIrpjPct, presCsllPct, finTrimestreMemoria, 60000, csllTemMajoracaoNoTrimestre(g.ano, g.q), (receitaComercio > 0.5 && receitaServico > 0.5) ? {comercio: receitaComercio, servico: receitaServico} : null, g.ano);
 
     html += `<div style="border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:10px;">
       <div style="font-weight:700; margin-bottom:8px;">${g.q}º trimestre ${g.ano}</div>
@@ -7260,12 +7284,12 @@ function gerarMemoriaCalculoC3(mesesOrdenados, opcoes){
         <div class="line"><span>IRPJ (15% sobre a base normal)</span><span>${fmt(p.irpjBaseNormal)}</span></div>
         <div class="line"><span>Adicional IRPJ (10% acima de R$60.000/trimestre)</span><span>${fmt(p.irpjAdcNormal)}</span></div>`;
       if (p.majoracaoIrpj > 0.5){
-        html += `<div class="line"><span>↳ Majoração LC224/2025 (receita &gt; R$1,25 milhão/trimestre)</span><span>${fmt(p.majoracaoIrpj)}</span></div>`;
+        html += `<div class="line"><span>↳ Majoração da presunção (+${Math.round((p.fatorMaj||0)*100)}% sobre a receita &gt; R$1,25 milhão/trimestre — LC 224/2025 · LC 239/2026)</span><span>${fmt(p.majoracaoIrpj)}</span></div>`;
       }
       html += `<div class="line" style="font-weight:600;"><span>IRPJ a recolher</span><span>${fmt(p.irpjBase+p.irpjAdc)}</span></div>
         <div class="line"><span>CSLL (9% sobre a base normal)</span><span>${fmt(p.csllNormal)}</span></div>`;
       if (p.majoracaoCsll > 0.5){
-        html += `<div class="line"><span>↳ Majoração LC224/2025 (CSLL — vale a partir de 01/04/2026)</span><span>${fmt(p.majoracaoCsll)}</span></div>`;
+        html += `<div class="line"><span>↳ Majoração da presunção (CSLL, +${Math.round((p.fatorMaj||0)*100)}% — vale a partir de 01/04/2026)</span><span>${fmt(p.majoracaoCsll)}</span></div>`;
       }
       html += `<div class="line" style="font-weight:600;"><span>CSLL a recolher</span><span>${fmt(p.csll)}</span></div>
         <div class="line" style="font-weight:700; border-top:1px solid var(--line); margin-top:4px; padding-top:4px;"><span>Total IRPJ + CSLL do trimestre</span><span>${fmt(p.irpjBase+p.irpjAdc+p.csll)}</span></div>
@@ -8675,6 +8699,7 @@ initMoneyInputs(['rbt12_c3','rba_c3','receita_c3','lucro_c3','fin_c3','folha_c3'
   'finTrim1_c3','finTrim2_c3','finTrim3_c3','finTrim4_c3',
   'semTrim1_c3','semTrim2_c3','semLucroTrim1_c3','semLucroTrim2_c3',
   'receitaSTSemTrim1_c3','receitaSTSemTrim2_c3','semFinTrim1_c3','semFinTrim2_c3'], calcComp3);
+document.getElementById('majoracaoRegra2027_c3').addEventListener('change', calcComp3);
 ['presIrpj_c3','presCsll_c3','icmsDebitoAliq_c3','icmsAliq_c3','issAliq_c3','cbsAliq_c3','ibsAliq_c3','terceirosPct_c3','ratPct_c3'].forEach(id=>{
   document.getElementById(id).addEventListener('input', calcComp3);
 });
